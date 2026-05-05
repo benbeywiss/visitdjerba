@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisitDjerba — Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       VARIABLES & RESET
+    ═══════════════════════════════════════ */
+    :root {
+      --bg:        #0a0f1a;
+      --bg2:       #111827;
+      --bg3:       #1a2235;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.12);
+      --text:      #f0f4ff;
+      --muted:     #8896b0;
+      --dim:       #4a5568;
+      --aqua:      #38bdf8;
+      --aqua2:     #0ea5e9;
+      --teal:      #2dd4bf;
+      --amber:     #fbbf24;
+      --rose:      #fb7185;
+      --green:     #4ade80;
+      --purple:    #a78bfa;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+      --radius:    10px;
+      --nav-w:     240px;
+      --sidebar-transition: 0.25s cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { font-size:15px; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+    a { text-decoration:none; color:inherit; }
+    button { cursor:pointer; font-family:var(--font-body); border:none; }
+    input, select, textarea { font-family:var(--font-body); }
+    ul { list-style:none; }
+
+    /* ═══════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════ */
+    .sidebar {
+      width: var(--nav-w);
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 50;
+      transition: transform var(--sidebar-transition);
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-badge {
+      display: inline-flex; align-items:center; gap:8px;
+      background: linear-gradient(135deg, var(--aqua2), var(--teal));
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-family: var(--font-head);
+      font-size: 15px; font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-top: 6px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+    .nav-section {
+      margin-bottom: 24px;
+    }
+    .nav-section-label {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--dim);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 12px;
+      margin-bottom: 6px;
+    }
+    .nav-item {
+      display: flex; align-items:center; gap:10px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .nav-item:hover { background: var(--bg3); color: var(--text); }
+    .nav-item.active {
+      background: rgba(56,189,248,0.1);
+      color: var(--aqua);
+      font-weight: 500;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute; left:0; top:20%; bottom:20%;
+      width: 3px; border-radius: 2px;
+      background: var(--aqua);
+    }
+    .nav-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px; font-weight: 600;
+      padding: 2px 6px; border-radius: 20px;
+    }
+
+    .sidebar-user {
+      padding: 16px 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items:center; gap:10px;
+    }
+    .user-avatar {
+      width: 34px; height:34px; border-radius:50%;
+      background: linear-gradient(135deg, var(--aqua2), var(--purple));
+      display:flex; align-items:center; justify-content:center;
+      font-family: var(--font-head); font-size:13px; font-weight:700;
+      color:#fff; flex-shrink:0;
+    }
+    .user-name { font-size:13px; font-weight:500; }
+    .user-role {
+      font-size:11px; color:var(--muted);
+      font-family:var(--font-mono);
+    }
+    .logout-btn {
+      margin-left:auto; background:transparent;
+      color:var(--dim); font-size:18px;
+      padding:4px; border-radius:6px;
+      transition:color 0.15s;
+    }
+    .logout-btn:hover { color:var(--rose); }
+
+    /* ═══════════════════════════════════════
+       MAIN
+    ═══════════════════════════════════════ */
+    .main {
+      margin-left: var(--nav-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: 60px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items:center; justify-content:space-between;
+      padding: 0 32px;
+      position: sticky; top:0; z-index:40;
+    }
+    .topbar-title {
+      font-family: var(--font-head);
+      font-size: 17px; font-weight: 700;
+    }
+    .topbar-right { display:flex; align-items:center; gap:12px; }
+    .topbar-search {
+      display:flex; align-items:center; gap:8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+    }
+    .topbar-search input {
+      background: transparent; border:none; outline:none;
+      color: var(--text); font-size:13px; width:180px;
+    }
+    .topbar-search input::placeholder { color:var(--dim); }
+    .topbar-btn {
+      width:34px; height:34px; border-radius:8px;
+      background: var(--bg3); border:1px solid var(--border);
+      color: var(--muted); font-size:16px;
+      display:flex; align-items:center; justify-content:center;
+      transition: all 0.15s;
+    }
+    .topbar-btn:hover { border-color:var(--border2); color:var(--text); }
+
+    /* Content */
+    .content {
+      padding: 32px;
+      flex: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       PAGES (sections)
+    ═══════════════════════════════════════ */
+    .page { display:none; }
+    .page.active { display:block; }
+
+    /* ═══════════════════════════════════════
+       STATS CARDS
+    ═══════════════════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: var(--border2); }
+    .stat-card::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; height:2px;
+      background: var(--accent, var(--aqua));
+    }
+    .stat-label {
+      font-size: 11px; font-family:var(--font-mono);
+      color: var(--muted); text-transform:uppercase; letter-spacing:1px;
+      margin-bottom: 10px;
+    }
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 32px; font-weight: 800;
+      color: var(--text); line-height:1;
+      margin-bottom: 6px;
+    }
+    .stat-change {
+      font-size:12px; display:flex; align-items:center; gap:4px;
+    }
+    .stat-change.up { color: var(--green); }
+    .stat-change.down { color: var(--rose); }
+
+    /* ═══════════════════════════════════════
+       SECTION HEADER
+    ═══════════════════════════════════════ */
+    .sec-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom: 20px; flex-wrap:wrap; gap:12px;
+    }
+    .sec-title {
+      font-family: var(--font-head);
+      font-size: 17px; font-weight: 700;
+    }
+    .sec-sub { font-size:13px; color:var(--muted); margin-top:2px; }
+    .sec-actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+    /* ═══════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════ */
+    .btn {
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 8px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 500;
+      transition: all 0.15s; border:none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--aqua2), var(--teal));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity:0.88; transform:translateY(-1px); }
+    .btn-ghost {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color:var(--border2); color:var(--text); }
+    .btn-danger {
+      background: rgba(251,113,133,0.12);
+      border: 1px solid rgba(251,113,133,0.2);
+      color: var(--rose);
+    }
+    .btn-danger:hover { background:rgba(251,113,133,0.2); }
+    .btn-success {
+      background: rgba(74,222,128,0.12);
+      border: 1px solid rgba(74,222,128,0.2);
+      color: var(--green);
+    }
+    .btn-sm { padding:5px 10px; font-size:12px; }
+
+    /* ═══════════════════════════════════════
+       TABLE
+    ═══════════════════════════════════════ */
+    .table-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-filters {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .filter-input {
+      background: var(--bg3); border:1px solid var(--border);
+      border-radius:7px; padding:7px 12px;
+      font-size:13px; color:var(--text); outline:none;
+      transition: border-color 0.15s;
+    }
+    .filter-input:focus { border-color:var(--aqua); }
+    .filter-input::placeholder { color:var(--dim); }
+
+    table { width:100%; border-collapse:collapse; }
+    thead tr {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3);
+    }
+    th {
+      padding: 11px 16px;
+      font-size: 11px; font-family:var(--font-mono);
+      color: var(--dim); text-transform:uppercase; letter-spacing:1px;
+      text-align:left; font-weight:500;
+      cursor:pointer; user-select:none;
+      white-space:nowrap;
+    }
+    th:hover { color:var(--muted); }
+    td {
+      padding: 12px 16px;
+      font-size: 13px; color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom:none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .td-title { font-weight:500; max-width:220px; }
+    .td-title small { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+    .td-actions { display:flex; gap:6px; justify-content:flex-end; }
+
+    /* Badges */
+    .badge {
+      display:inline-flex; align-items:center;
+      font-size:11px; font-weight:600;
+      padding:3px 8px; border-radius:20px;
+      white-space:nowrap;
+    }
+    .badge-aqua  { background:rgba(56,189,248,0.12); color:var(--aqua);  }
+    .badge-teal  { background:rgba(45,212,191,0.12); color:var(--teal);  }
+    .badge-amber { background:rgba(251,191,36,0.12);  color:var(--amber); }
+    .badge-rose  { background:rgba(251,113,133,0.12); color:var(--rose);  }
+    .badge-green { background:rgba(74,222,128,0.12);  color:var(--green); }
+    .badge-purple{ background:rgba(167,139,250,0.12); color:var(--purple);}
+    .badge-muted { background:var(--bg3); color:var(--muted); }
+
+    /* Pagination */
+    .pagination {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      font-size:13px; color:var(--muted);
+    }
+    .page-btns { display:flex; gap:4px; }
+    .page-btn {
+      width:30px; height:30px; border-radius:6px;
+      background:var(--bg3); border:1px solid var(--border);
+      color:var(--muted); font-size:13px;
+      display:flex; align-items:center; justify-content:center;
+      transition:all 0.15s;
+    }
+    .page-btn:hover, .page-btn.active {
+      border-color:var(--aqua); color:var(--aqua);
+    }
+
+    /* ═══════════════════════════════════════
+       CHARTS (CSS-only)
+    ═══════════════════════════════════════ */
+    .chart-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:16px;
+      margin-bottom:24px;
+    }
+    .chart-card {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:22px;
+    }
+    .chart-title {
+      font-family:var(--font-head); font-size:14px; font-weight:700;
+      margin-bottom:4px;
+    }
+    .chart-sub { font-size:12px; color:var(--muted); margin-bottom:20px; }
+
+    /* Bar chart */
+    .bar-chart { display:flex; align-items:flex-end; gap:8px; height:120px; }
+    .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .bar-fill {
+      width:100%; border-radius:4px 4px 0 0;
+      background: linear-gradient(180deg, var(--aqua2), rgba(56,189,248,0.3));
+      transition:height 0.5s ease;
+      min-height:4px;
+    }
+    .bar-label { font-size:10px; color:var(--dim); font-family:var(--font-mono); }
+    .bar-val   { font-size:11px; color:var(--muted); }
+
+    /* Donut chart via conic-gradient */
+    .donut-wrap { display:flex; align-items:center; gap:24px; }
+    .donut {
+      width:110px; height:110px; border-radius:50%;
+      flex-shrink:0;
+    }
+    .donut-legend { flex:1; }
+    .donut-item {
+      display:flex; align-items:center; gap:8px;
+      font-size:13px; margin-bottom:8px;
+    }
+    .donut-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .donut-pct { margin-left:auto; font-family:var(--font-mono); font-size:12px; color:var(--muted); }
+
+    /* ═══════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════ */
+    .modal-overlay {
+      position:fixed; inset:0; z-index:100;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter:blur(4px);
+      display:none; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:var(--bg2); border:1px solid var(--border2);
+      border-radius:14px; width:100%; max-width:560px;
+      max-height:90vh; overflow-y:auto;
+    }
+    .modal-header {
+      padding:22px 24px 18px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .modal-title { font-family:var(--font-head); font-size:17px; font-weight:700; }
+    .modal-close {
+      background:transparent; color:var(--muted); font-size:20px;
+      width:30px; height:30px; border-radius:6px;
+      display:flex; align-items:center; justify-content:center;
+      transition:color 0.15s;
+    }
+    .modal-close:hover { color:var(--rose); }
+    .modal-body { padding:24px; }
+    .modal-footer {
+      padding:16px 24px;
+      border-top:1px solid var(--border);
+      display:flex; justify-content:flex-end; gap:8px;
+    }
+
+    /* Form */
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-label { font-size:12px; color:var(--muted); font-weight:500; }
+    .form-input {
+      background:var(--bg3); border:1px solid var(--border);
+      border-radius:8px; padding:9px 12px;
+      font-size:13px; color:var(--text); outline:none;
+      transition:border-color 0.15s;
+    }
+    .form-input:focus { border-color:var(--aqua); }
+    .form-input::placeholder { color:var(--dim); }
+    .form-select { appearance:none; }
+
+    /* ═══════════════════════════════════════
+       ACTIVITY FEED
+    ═══════════════════════════════════════ */
+    .activity-feed {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--radius); overflow:hidden;
+    }
+    .feed-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 18px;
+      border-bottom:1px solid var(--border);
+    }
+    .feed-item:last-child { border-bottom:none; }
+    .feed-dot {
+      width:8px; height:8px; border-radius:50%; flex-shrink:0;
+    }
+    .feed-text { font-size:13px; flex:1; }
+    .feed-text strong { font-weight:500; }
+    .feed-time { font-size:11px; color:var(--dim); font-family:var(--font-mono); white-space:nowrap; }
+
+    /* ═══════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════ */
+    .toast-wrap {
+      position:fixed; bottom:24px; right:24px; z-index:200;
+      display:flex; flex-direction:column; gap:8px;
+      pointer-events:none;
+    }
+    .toast {
+      background:var(--bg2); border:1px solid var(--border2);
+      border-left:3px solid var(--aqua);
+      border-radius:8px; padding:12px 16px;
+      font-size:13px; color:var(--text);
+      box-shadow:0 8px 30px rgba(0,0,0,0.4);
+      transform:translateX(120px); opacity:0;
+      transition:all 0.3s cubic-bezier(.4,0,.2,1);
+      pointer-events:all; max-width:280px;
+    }
+    .toast.show { transform:translateX(0); opacity:1; }
+    .toast.success { border-left-color:var(--green); }
+    .toast.error   { border-left-color:var(--rose);  }
+    .toast.warning { border-left-color:var(--amber); }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media(max-width:900px) {
+      :root { --nav-w: 0px; }
+      .sidebar { transform:translateX(-240px); }
+      .sidebar.open { transform:translateX(0); --nav-w:240px; }
+      .main { margin-left:0; }
+      .content { padding:20px 16px; }
+      .chart-grid { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+      .topbar { padding:0 16px; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:var(--bg3); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">VD</div>
+    <div class="logo-sub">Administration</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">Vue d'ensemble</div>
+      <ul>
+        <li class="nav-item active" onclick="showPage('dashboard', this)">
+          <span class="nav-icon">⊞</span> Tableau de bord
+        </li>
+        <li class="nav-item" onclick="showPage('analytics', this)">
+          <span class="nav-icon">⟁</span> Statistiques
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Contenu</div>
+      <ul>
+        <li class="nav-item" onclick="showPage('locations', this)">
+          <span class="nav-icon">⌂</span> Locations
+          <span class="nav-badge">12</span>
+        </li>
+        <li class="nav-item" onclick="showPage('activites', this)">
+          <span class="nav-icon">◈</span> Activités
+        </li>
+        <li class="nav-item" onclick="showPage('transport', this)">
+          <span class="nav-icon">⬡</span> Transport
+        </li>
+        <li class="nav-item" onclick="showPage('immobilier', this)">
+          <span class="nav-icon">▣</span> Immobilier
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Communauté</div>
+      <ul>
+        <li class="nav-item" onclick="showPage('utilisateurs', this)">
+          <span class="nav-icon">◎</span> Utilisateurs
+        </li>
+        <li class="nav-item" onclick="showPage('avis', this)">
+          <span class="nav-icon">✦</span> Avis & modération
+          <span class="nav-badge">5</span>
+        </li>
+        <li class="nav-item" onclick="showPage('partenaires', this)">
+          <span class="nav-icon">⟐</span> Partenaires
+        </li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Système</div>
+      <ul>
+        <li class="nav-item" onclick="showPage('settings', this)">
+          <span class="nav-icon">⌗</span> Paramètres
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="sidebar-user">
+    <div class="user-avatar">AD</div>
+    <div>
+      <div class="user-name">Admin Djerba</div>
+      <div class="user-role">admin</div>
+    </div>
+    <button class="logout-btn" onclick="toast('Déconnexion...', 'warning')" title="Déconnexion">⎋</button>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="topbar-btn" id="menu-toggle" onclick="toggleSidebar()">☰</button>
+      <span class="topbar-title" id="page-title">Tableau de bord</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <span style="color:var(--dim);font-size:13px">⌕</span>
+        <input type="text" placeholder="Rechercher..." oninput="globalSearch(this.value)">
+      </div>
+      <button class="topbar-btn" title="Notifications" onclick="toast('3 nouveaux avis en attente', 'warning')">🔔</button>
+      <button class="topbar-btn" title="Rafraîchir" onclick="loadData()">↻</button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ════════ PAGE : DASHBOARD ════════ -->
+    <div class="page active" id="page-dashboard">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:var(--aqua)">
+          <div class="stat-label">Locations actives</div>
+          <div class="stat-value" id="stat-locations">—</div>
+          <div class="stat-change up">↑ +3 ce mois</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--teal)">
+          <div class="stat-label">Activités</div>
+          <div class="stat-value" id="stat-activites">—</div>
+          <div class="stat-change up">↑ +1 cette semaine</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--amber)">
+          <div class="stat-label">Utilisateurs</div>
+          <div class="stat-value" id="stat-users">—</div>
+          <div class="stat-change up">↑ +8 ce mois</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--rose)">
+          <div class="stat-label">Avis en attente</div>
+          <div class="stat-value" id="stat-avis">5</div>
+          <div class="stat-change down">↓ À modérer</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--green)">
+          <div class="stat-label">Réservations</div>
+          <div class="stat-value">142</div>
+          <div class="stat-change up">↑ +22%</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--purple)">
+          <div class="stat-label">Revenu ce mois</div>
+          <div class="stat-value">18.4K</div>
+          <div class="stat-change up">↑ TND</div>
+        </div>
+      </div>
+
+      <!-- Charts + Feed -->
+      <div class="chart-grid">
+        <!-- Bar chart réservations -->
+        <div class="chart-card">
+          <div class="chart-title">Réservations / mois</div>
+          <div class="chart-sub">6 derniers mois</div>
+          <div class="bar-chart" id="bar-chart">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+
+        <!-- Donut types -->
+        <div class="chart-card">
+          <div class="chart-title">Répartition par type</div>
+          <div class="chart-sub">Locations actives</div>
+          <div class="donut-wrap">
+            <div class="donut" style="background:conic-gradient(
+              #38bdf8 0% 38%,
+              #2dd4bf 38% 62%,
+              #a78bfa 62% 78%,
+              #4a5568 78% 100%
+            )"></div>
+            <div class="donut-legend">
+              <div class="donut-item"><div class="donut-dot" style="background:#38bdf8"></div>Villas<div class="donut-pct">38%</div></div>
+              <div class="donut-item"><div class="donut-dot" style="background:#2dd4bf"></div>Appartements<div class="donut-pct">24%</div></div>
+              <div class="donut-item"><div class="donut-dot" style="background:#a78bfa"></div>Riads<div class="donut-pct">16%</div></div>
+              <div class="donut-item"><div class="donut-dot" style="background:#4a5568"></div>Autres<div class="donut-pct">22%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activité récente -->
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Activité récente</div>
+          <div class="sec-sub">Dernières actions sur la plateforme</div>
+        </div>
+      </div>
+      <div class="activity-feed" id="activity-feed">
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--green)"></div>
+          <div class="feed-text">Nouvelle location créée : <strong>Villa Sidi Mahrez</strong></div>
+          <div class="feed-time">il y a 5 min</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--amber)"></div>
+          <div class="feed-text">Avis en attente : <strong>Karim M.</strong> — Plongée sous-marine ★★★★★</div>
+          <div class="feed-time">il y a 18 min</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--aqua)"></div>
+          <div class="feed-text">Nouvel utilisateur inscrit : <strong>Sonia A.</strong> depuis la France</div>
+          <div class="feed-time">il y a 1h</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--purple)"></div>
+          <div class="feed-text">Réservation confirmée : <strong>Excursion bateau</strong> — 2 pers.</div>
+          <div class="feed-time">il y a 2h</div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-dot" style="background:var(--rose)"></div>
+          <div class="feed-text">Partenaire <strong>Djerba Tours</strong> a soumis 3 nouvelles annonces</div>
+          <div class="feed-time">il y a 4h</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : LOCATIONS ════════ -->
+    <div class="page" id="page-locations">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Gestion des locations</div>
+          <div class="sec-sub">Toutes les annonces de locations vacances</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="exportCSV('locations')">↓ Exporter CSV</button>
+          <button class="btn btn-primary" onclick="openModal('modal-location')">+ Nouvelle annonce</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Rechercher..." oninput="filterTable('tbl-locations', this.value)">
+          <select class="filter-input" onchange="filterCol('tbl-locations', 2, this.value)">
+            <option value="">Tous les types</option>
+            <option>villa</option>
+            <option>appartement</option>
+            <option>riad</option>
+            <option>bungalow</option>
+          </select>
+          <select class="filter-input" onchange="filterCol('tbl-locations', 5, this.value)">
+            <option value="">Toutes sources</option>
+            <option>airbnb</option>
+            <option>booking</option>
+            <option>local</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="tbl-locations">
+            <thead>
+              <tr>
+                <th onclick="sortTable('tbl-locations',0)">Titre ↕</th>
+                <th onclick="sortTable('tbl-locations',1)">Zone ↕</th>
+                <th onclick="sortTable('tbl-locations',2)">Type ↕</th>
+                <th onclick="sortTable('tbl-locations',3)">Prix/nuit ↕</th>
+                <th onclick="sortTable('tbl-locations',4)">Note ↕</th>
+                <th onclick="sortTable('tbl-locations',5)">Source ↕</th>
+                <th>Statut</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-locations">
+              <!-- Généré par JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="pag-locations-info">— résultats</span>
+          <div class="page-btns" id="pag-locations"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : ACTIVITÉS ════════ -->
+    <div class="page" id="page-activites">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Gestion des activités</div>
+          <div class="sec-sub">Toutes les activités proposées sur l'île</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-primary" onclick="openModal('modal-activite')">+ Nouvelle activité</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Rechercher..." oninput="filterTable('tbl-activites', this.value)">
+          <select class="filter-input">
+            <option value="">Toutes catégories</option>
+            <option>nautique</option><option>culture</option>
+            <option>nature</option><option>gastronomie</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="tbl-activites">
+            <thead>
+              <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Prix adulte</th>
+                <th>Durée</th>
+                <th>Note</th>
+                <th>Statut</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-activites"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : AVIS ════════ -->
+    <div class="page" id="page-avis">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Modération des avis</div>
+          <div class="sec-sub">Valider ou rejeter les avis soumis par les utilisateurs</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-success" onclick="validerTous()">✓ Valider tout</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div style="overflow-x:auto">
+          <table id="tbl-avis">
+            <thead>
+              <tr>
+                <th>Auteur</th>
+                <th>Ressource</th>
+                <th>Note</th>
+                <th>Commentaire</th>
+                <th>Date</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-avis"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : UTILISATEURS ════════ -->
+    <div class="page" id="page-utilisateurs">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Gestion des utilisateurs</div>
+          <div class="sec-sub">Tous les comptes enregistrés</div>
+        </div>
+        <div class="sec-actions">
+          <button class="btn btn-ghost" onclick="exportCSV('users')">↓ Exporter</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-filters">
+          <input class="filter-input" placeholder="Rechercher par nom ou email..." oninput="filterTable('tbl-users', this.value)">
+          <select class="filter-input">
+            <option value="">Tous les rôles</option>
+            <option>visiteur</option><option>partenaire</option><option>admin</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="tbl-users">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Langue</th>
+                <th>Inscrit le</th>
+                <th>Statut</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-users"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : PARTENAIRES ════════ -->
+    <div class="page" id="page-partenaires">
+      <div class="sec-header">
+        <div>
+          <div class="sec-title">Partenaires</div>
+          <div class="sec-sub">Prestataires locaux et leurs annonces</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Partenaire</th><th>Annonces</th><th>Note moy.</th><th>Revenu</th><th>Statut</th><th style="text-align:right">Actions</th></tr>
+          </thead>
+          <tbody id="tbody-partenaires"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : SETTINGS ════════ -->
+    <div class="page" id="page-settings">
+      <div class="sec-header">
+        <div><div class="sec-title">Paramètres</div>
+        <div class="sec-sub">Configuration générale de la plateforme</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="chart-card">
+          <div class="chart-title" style="margin-bottom:16px">API & Intégrations</div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label class="form-label">URL de l'API Backend</label>
+            <input class="form-input" value="http://localhost:3000/api" id="api-url">
+          </div>
+          <div class="form-group" style="margin-bottom:12px">
+            <label class="form-label">Token Admin JWT</label>
+            <input class="form-input" type="password" placeholder="Votre token JWT..." id="jwt-token">
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">Sauvegarder & Tester</button>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title" style="margin-bottom:16px">Statut des services</div>
+          <div class="feed-item" style="padding:10px 0;border-color:var(--border)">
+            <div class="feed-dot" style="background:var(--green)"></div>
+            <div class="feed-text">Serveur Express</div>
+            <span class="badge badge-green">En ligne</span>
+          </div>
+          <div class="feed-item" style="padding:10px 0;border-color:var(--border)">
+            <div class="feed-dot" style="background:var(--green)" id="db-dot"></div>
+            <div class="feed-text">Base de données</div>
+            <span class="badge badge-green" id="db-status">En ligne</span>
+          </div>
+          <div class="feed-item" style="padding:10px 0;border-color:var(--border)">
+            <div class="feed-dot" style="background:var(--amber)"></div>
+            <div class="feed-text">Paiement (Stripe)</div>
+            <span class="badge badge-amber">Non configuré</span>
+          </div>
+          <div class="feed-item" style="padding:10px 0">
+            <div class="feed-dot" style="background:var(--amber)"></div>
+            <div class="feed-text">Upload images (Cloudinary)</div>
+            <span class="badge badge-amber">Non configuré</span>
+          </div>
+          <button class="btn btn-ghost" style="margin-top:14px;width:100%" onclick="checkHealth()">↻ Vérifier la connexion</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ PAGE : ANALYTICS ════════ -->
+    <div class="page" id="page-analytics">
+      <div class="sec-header">
+        <div><div class="sec-title">Statistiques</div>
+        <div class="sec-sub">Analyse des performances de la plateforme</div></div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card" style="--accent:var(--aqua)"><div class="stat-label">Vues totales</div><div class="stat-value">24.8K</div><div class="stat-change up">↑ +18%</div></div>
+        <div class="stat-card" style="--accent:var(--green)"><div class="stat-label">Taux conversion</div><div class="stat-value">3.2%</div><div class="stat-change up">↑ +0.4%</div></div>
+        <div class="stat-card" style="--accent:var(--amber)"><div class="stat-label">Durée session</div><div class="stat-value">4:32</div><div class="stat-change up">↑ 30s</div></div>
+        <div class="stat-card" style="--accent:var(--purple)"><div class="stat-label">Bounce rate</div><div class="stat-value">38%</div><div class="stat-change down">↓ -2%</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Visites par jour (7 derniers jours)</div>
+        <div class="chart-sub">Trafic organique + direct</div>
+        <div class="bar-chart" id="bar-analytics" style="height:140px"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- Modal Nouvelle Location -->
+<div class="modal-overlay" id="modal-location">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nouvelle location</div>
+      <button class="modal-close" onclick="closeModal('modal-location')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Titre de l'annonce *</label>
+          <input class="form-input" placeholder="ex : Villa avec piscine vue mer" id="loc-titre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type *</label>
+          <select class="form-input form-select" id="loc-type">
+            <option>villa</option><option>appartement</option>
+            <option>riad</option><option>bungalow</option><option>studio</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Zone</label>
+          <select class="form-input form-select" id="loc-zone">
+            <option value="1">Houmt Souk</option><option value="2">Midoun</option>
+            <option value="3">Sidi Mahrez</option><option value="4">Aghir</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prix / nuit (TND) *</label>
+          <input class="form-input" type="number" placeholder="ex : 350" id="loc-prix">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombre de chambres</label>
+          <input class="form-input" type="number" value="2" min="1" id="loc-chambres">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacité (personnes)</label>
+          <input class="form-input" type="number" value="4" min="1" id="loc-capacite">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source</label>
+          <select class="form-input form-select" id="loc-source">
+            <option>local</option><option>airbnb</option><option>booking</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" rows="3" id="loc-desc" placeholder="Description de la location..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-location')">Annuler</button>
+      <button class="btn btn-primary" onclick="creerLocation()">Créer l'annonce</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nouvelle Activité -->
+<div class="modal-overlay" id="modal-activite">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nouvelle activité</div>
+      <button class="modal-close" onclick="closeModal('modal-activite')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Titre *</label>
+          <input class="form-input" placeholder="ex : Plongée sous-marine" id="act-titre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catégorie *</label>
+          <select class="form-input form-select" id="act-cat">
+            <option>nautique</option><option>culture</option>
+            <option>nature</option><option>gastronomie</option><option>sport</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prix adulte (TND) *</label>
+          <input class="form-input" type="number" placeholder="ex : 85" id="act-prix">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Durée (minutes)</label>
+          <input class="form-input" type="number" placeholder="ex : 180" id="act-duree">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Capacité max</label>
+          <input class="form-input" type="number" placeholder="ex : 12" id="act-cap">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" rows="2" id="act-desc" placeholder="Description de l'activité..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-activite')">Annuler</button>
+      <button class="btn btn-primary" onclick="creerActivite()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONFIG — Pointe vers votre API backend
+// ══════════════════════════════════════════════════
+let API_URL = localStorage.getItem('api_url') || 'http://localhost:3000/api';
+let JWT     = localStorage.getItem('jwt_token') || '';
+
+const HEADERS = () => ({
+  'Content-Type': 'application/json',
+  'Authorization': `Bearer ${JWT}`,
+});
+
+// ══════════════════════════════════════════════════
+// DONNÉES DÉMO (utilisées si l'API est indisponible)
+// ══════════════════════════════════════════════════
+const DEMO = {
+  locations: [
+    { id:'1', titre:'Villa avec piscine vue mer', zone_nom:'Sidi Mahrez', type:'villa', prix_nuit:350, note_moyenne:4.9, source:'airbnb', disponible:true },
+    { id:'2', titre:'Appartement cœur médina',   zone_nom:'Houmt Souk',  type:'appartement', prix_nuit:180, note_moyenne:4.7, source:'booking', disponible:true },
+    { id:'3', titre:'Riad traditionnel jardin',  zone_nom:'Midoun',       type:'riad',        prix_nuit:240, note_moyenne:4.8, source:'local',   disponible:true },
+    { id:'4', titre:'Bungalow bord de mer',      zone_nom:'Aghir',        type:'bungalow',    prix_nuit:160, note_moyenne:4.6, source:'airbnb',  disponible:false },
+  ],
+  activites: [
+    { id:'1', titre:'Plongée sous-marine',      categorie:'nautique', prix_adulte:85,  duree_minutes:180, note_moyenne:4.8, actif:true },
+    { id:'2', titre:'Balade à dos de chameau',  categorie:'nature',   prix_adulte:55,  duree_minutes:120, note_moyenne:4.7, actif:true },
+    { id:'3', titre:'Visite guidée Houmt Souk', categorie:'culture',  prix_adulte:40,  duree_minutes:150, note_moyenne:4.9, actif:true },
+    { id:'4', titre:'Excursion en bateau',      categorie:'nautique', prix_adulte:120, duree_minutes:480, note_moyenne:4.6, actif:true },
+  ],
+  avis: [
+    { id:'1', auteur:'Sonia Amrani',   ressource:'Villa Sidi Mahrez', note:5, commentaire:'Magnifique séjour, tout était parfait !', date:'2026-04-20', valide:false },
+    { id:'2', auteur:'Karim Mansouri', ressource:'Plongée',           note:5, commentaire:'Guide exceptionnel, expérience incroyable.', date:'2026-04-21', valide:false },
+    { id:'3', auteur:'Laura Bianchi',  ressource:'Riad Midoun',       note:4, commentaire:'Très beau riad, personnel accueillant.', date:'2026-04-22', valide:false },
+    { id:'4', auteur:'Ahmed Ben Ali',  ressource:'Balade chameau',    note:5, commentaire:'Incroyable au coucher du soleil !', date:'2026-04-23', valide:false },
+    { id:'5', auteur:'Marie Dupont',   ressource:'Houmt Souk tour',   note:4, commentaire:'Guide très compétent, très instructif.', date:'2026-04-24', valide:false },
+  ],
+  users: [
+    { id:'1', nom:'Admin Djerba',  email:'admin@visitdjerba.tn', role:'admin',      langue:'fr', cree_le:'2026-01-01', actif:true },
+    { id:'2', nom:'Sonia Amrani',  email:'sonia@gmail.com',     role:'visiteur',   langue:'fr', cree_le:'2026-02-15', actif:true },
+    { id:'3', nom:'Djerba Tours',  email:'contact@djerbatours.tn', role:'partenaire', langue:'fr', cree_le:'2026-03-10', actif:true },
+    { id:'4', nom:'Karim Mansouri',email:'karim@outlook.com',   role:'visiteur',   langue:'ar', cree_le:'2026-03-20', actif:true },
+  ],
+  partenaires: [
+    { nom:'Djerba Tours',    annonces:8, note:4.8, revenu:'3 200 TND', actif:true },
+    { nom:'Plongée Djerba',  annonces:3, note:4.9, revenu:'1 800 TND', actif:true },
+    { nom:'Location Soleil', annonces:5, note:4.5, revenu:'2 100 TND', actif:false },
+  ],
+};
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Tableau de bord', analytics:'Statistiques',
+  locations:'Locations', activites:'Activités', transport:'Transport',
+  immobilier:'Immobilier', utilisateurs:'Utilisateurs',
+  avis:'Avis & modération', partenaires:'Partenaires', settings:'Paramètres',
+};
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  el?.classList.add('active');
+  document.getElementById('page-title').textContent = PAGE_TITLES[id] || id;
+  if (window.innerWidth < 900) closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════
+// CHARGEMENT DES DONNÉES
+// ══════════════════════════════════════════════════
+async function loadData() {
+  try {
+    const r = await fetch(`${API_URL}/locations`, { headers: HEADERS() });
+    if (r.ok) {
+      const data = await r.json();
+      document.getElementById('stat-locations').textContent = data.pagination?.total ?? data.donnees?.length ?? '—';
+      renderLocations(data.donnees || []);
+    } else throw new Error();
+  } catch {
+    // Mode démo si API indisponible
+    document.getElementById('stat-locations').textContent = DEMO.locations.length;
+    renderLocations(DEMO.locations);
+  }
+
+  try {
+    const r = await fetch(`${API_URL}/activites`, { headers: HEADERS() });
+    if (r.ok) {
+      const data = await r.json();
+      document.getElementById('stat-activites').textContent = data.pagination?.total ?? '—';
+      renderActivites(data.donnees || []);
+    } else throw new Error();
+  } catch {
+    document.getElementById('stat-activites').textContent = DEMO.activites.length;
+    renderActivites(DEMO.activites);
+  }
+
+  document.getElementById('stat-users').textContent = DEMO.users.length;
+  renderAvis(DEMO.avis);
+  renderUsers(DEMO.users);
+  renderPartenaires(DEMO.partenaires);
+  renderBarChart();
+  renderAnalyticsChart();
+}
+
+// ══════════════════════════════════════════════════
+// RENDER : LOCATIONS
+// ══════════════════════════════════════════════════
+function renderLocations(data) {
+  const tbody = document.getElementById('tbody-locations');
+  tbody.innerHTML = data.map(l => `
+    <tr>
+      <td class="td-title">${l.titre}<small>${l.zone_nom||'—'}</small></td>
+      <td>${l.zone_nom||'—'}</td>
+      <td><span class="badge badge-aqua">${l.type}</span></td>
+      <td><span style="font-family:var(--font-mono)">${l.prix_nuit} TND</span></td>
+      <td>⭐ ${l.note_moyenne||'—'}</td>
+      <td><span class="badge ${l.source==='airbnb'?'badge-rose':l.source==='booking'?'badge-aqua':'badge-teal'}">${l.source}</span></td>
+      <td><span class="badge ${l.disponible?'badge-green':'badge-muted'}">${l.disponible?'Actif':'Inactif'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Édition bientôt disponible')">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="supprimerItem('location','${l.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+  document.getElementById('pag-locations-info').textContent = `${data.length} résultat${data.length>1?'s':''}`;
+}
+
+// ══════════════════════════════════════════════════
+// RENDER : ACTIVITÉS
+// ══════════════════════════════════════════════════
+function renderActivites(data) {
+  const tbody = document.getElementById('tbody-activites');
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td class="td-title">${a.titre}</td>
+      <td><span class="badge badge-purple">${a.categorie}</span></td>
+      <td><span style="font-family:var(--font-mono)">${a.prix_adulte} TND</span></td>
+      <td>${a.duree_minutes ? Math.round(a.duree_minutes/60*10)/10 + 'h' : '—'}</td>
+      <td>⭐ ${a.note_moyenne||'—'}</td>
+      <td><span class="badge ${a.actif?'badge-green':'badge-muted'}">${a.actif?'Actif':'Inactif'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Édition bientôt disponible')">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Activité désactivée','success')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════
+// RENDER : AVIS
+// ══════════════════════════════════════════════════
+function renderAvis(data) {
+  const tbody = document.getElementById('tbody-avis');
+  tbody.innerHTML = data.map(a => `
+    <tr id="avis-row-${a.id}">
+      <td><strong>${a.auteur}</strong></td>
+      <td>${a.ressource}</td>
+      <td>${'★'.repeat(a.note)}</td>
+      <td style="max-width:260px;font-size:12px;color:var(--muted)">${a.commentaire}</td>
+      <td style="font-family:var(--font-mono);font-size:11px">${a.date}</td>
+      <td class="td-actions">
+        <button class="btn btn-success btn-sm" onclick="validerAvis('${a.id}')">✓ Valider</button>
+        <button class="btn btn-danger btn-sm" onclick="rejeterAvis('${a.id}')">✕ Rejeter</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function validerAvis(id) {
+  const row = document.getElementById('avis-row-' + id);
+  if (row) {
+    row.style.opacity = '0.4';
+    row.style.transition = 'opacity 0.3s';
+    setTimeout(() => row.remove(), 400);
+  }
+  toast('Avis validé et publié', 'success');
+  updateAvisCount();
+}
+function rejeterAvis(id) {
+  const row = document.getElementById('avis-row-' + id);
+  if (row) { row.style.opacity='0'; setTimeout(()=>row.remove(),300); }
+  toast('Avis rejeté', 'warning');
+  updateAvisCount();
+}
+function validerTous() {
+  document.querySelectorAll('[id^="avis-row-"]').forEach(r => {
+    r.style.opacity='0'; setTimeout(()=>r.remove(),300);
+  });
+  document.getElementById('stat-avis').textContent = '0';
+  document.querySelector('.nav-badge')?.remove();
+  toast('Tous les avis ont été validés', 'success');
+}
+function updateAvisCount() {
+  const remaining = document.querySelectorAll('[id^="avis-row-"]').length;
+  document.getElementById('stat-avis').textContent = remaining;
+}
+
+// ══════════════════════════════════════════════════
+// RENDER : UTILISATEURS
+// ══════════════════════════════════════════════════
+function renderUsers(data) {
+  const tbody = document.getElementById('tbody-users');
+  tbody.innerHTML = data.map(u => `
+    <tr>
+      <td class="td-title">${u.nom}</td>
+      <td style="font-family:var(--font-mono);font-size:12px">${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-rose':u.role==='partenaire'?'badge-amber':'badge-muted'}">${u.role}</span></td>
+      <td style="text-transform:uppercase;font-family:var(--font-mono);font-size:11px">${u.langue}</td>
+      <td style="font-family:var(--font-mono);font-size:11px">${u.cree_le}</td>
+      <td><span class="badge ${u.actif?'badge-green':'badge-rose'}">${u.actif?'Actif':'Bloqué'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Profil : '+JSON.stringify({nom:'${u.nom}',role:'${u.role}'}))">⎙</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Compte désactivé','warning')">⊘</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════
+// RENDER : PARTENAIRES
+// ══════════════════════════════════════════════════
+function renderPartenaires(data) {
+  const tbody = document.getElementById('tbody-partenaires');
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td class="td-title">${p.nom}</td>
+      <td><span style="font-family:var(--font-mono)">${p.annonces}</span></td>
+      <td>⭐ ${p.note}</td>
+      <td style="font-family:var(--font-mono)">${p.revenu}</td>
+      <td><span class="badge ${p.actif?'badge-green':'badge-muted'}">${p.actif?'Actif':'Inactif'}</span></td>
+      <td class="td-actions">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Détails partenaire : ${p.nom}')">⎙</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Partenaire suspendu','warning')">⊘</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════════════════
+function renderBarChart() {
+  const data = [
+    {m:'Nov', v:28}, {m:'Déc', v:35}, {m:'Jan', v:22},
+    {m:'Fév', v:41}, {m:'Mar', v:38}, {m:'Avr', v:52},
+  ];
+  const max = Math.max(...data.map(d=>d.v));
+  document.getElementById('bar-chart').innerHTML = data.map(d => `
+    <div class="bar-col">
+      <div class="bar-val">${d.v}</div>
+      <div class="bar-fill" style="height:${(d.v/max)*100}px"></div>
+      <div class="bar-label">${d.m}</div>
+    </div>
+  `).join('');
+}
+
+function renderAnalyticsChart() {
+  const data = [
+    {m:'Lun', v:320}, {m:'Mar', v:480}, {m:'Mer', v:410},
+    {m:'Jeu', v:560}, {m:'Ven', v:640}, {m:'Sam', v:880}, {m:'Dim', v:720},
+  ];
+  const max = Math.max(...data.map(d=>d.v));
+  const el = document.getElementById('bar-analytics');
+  if (!el) return;
+  el.innerHTML = data.map(d => `
+    <div class="bar-col">
+      <div class="bar-val" style="font-size:11px">${d.v}</div>
+      <div class="bar-fill" style="height:${(d.v/max)*130}px;background:linear-gradient(180deg,var(--teal),rgba(45,212,191,0.3))"></div>
+      <div class="bar-label">${d.m}</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════
+// CRUD ACTIONS
+// ══════════════════════════════════════════════════
+async function creerLocation() {
+  const body = {
+    titre:      document.getElementById('loc-titre').value,
+    type:       document.getElementById('loc-type').value,
+    zone_id:    parseInt(document.getElementById('loc-zone').value),
+    prix_nuit:  parseFloat(document.getElementById('loc-prix').value),
+    chambres:   parseInt(document.getElementById('loc-chambres').value),
+    capacite:   parseInt(document.getElementById('loc-capacite').value),
+    source:     document.getElementById('loc-source').value,
+    description:document.getElementById('loc-desc').value,
+  };
+  if (!body.titre || !body.prix_nuit) {
+    toast('Titre et prix sont obligatoires', 'error'); return;
+  }
+  try {
+    const r = await fetch(`${API_URL}/locations`, {
+      method:'POST', headers:HEADERS(), body:JSON.stringify(body),
+    });
+    if (r.ok) {
+      toast('Location créée avec succès !', 'success');
+      closeModal('modal-location');
+      loadData();
+    } else {
+      const err = await r.json();
+      toast(err.erreur || 'Erreur API', 'error');
+    }
+  } catch {
+    // Démo : simule la création
+    DEMO.locations.unshift({ ...body, id: Date.now().toString(), zone_nom:'Sélectionnée', note_moyenne:0, disponible:true });
+    renderLocations(DEMO.locations);
+    toast('Location créée (mode démo)', 'success');
+    closeModal('modal-location');
+  }
+}
+
+async function creerActivite() {
+  const body = {
+    titre:          document.getElementById('act-titre').value,
+    categorie:      document.getElementById('act-cat').value,
+    prix_adulte:    parseFloat(document.getElementById('act-prix').value),
+    duree_minutes:  parseInt(document.getElementById('act-duree').value) || null,
+    capacite_max:   parseInt(document.getElementById('act-cap').value) || null,
+    description:    document.getElementById('act-desc').value,
+  };
+  if (!body.titre || !body.prix_adulte) {
+    toast('Titre et prix sont obligatoires', 'error'); return;
+  }
+  try {
+    const r = await fetch(`${API_URL}/activites`, {
+      method:'POST', headers:HEADERS(), body:JSON.stringify(body),
+    });
+    if (r.ok) {
+      toast('Activité créée !', 'success');
+      closeModal('modal-activite');
+      loadData();
+    } else throw new Error();
+  } catch {
+    DEMO.activites.unshift({ ...body, id: Date.now().toString(), note_moyenne:0, actif:true });
+    renderActivites(DEMO.activites);
+    toast('Activité créée (mode démo)', 'success');
+    closeModal('modal-activite');
+  }
+}
+
+async function supprimerItem(type, id) {
+  if (!confirm('Confirmer la suppression ?')) return;
+  try {
+    const r = await fetch(`${API_URL}/${type}s/${id}`, { method:'DELETE', headers:HEADERS() });
+    if (r.ok) { toast('Supprimé avec succès', 'success'); loadData(); }
+    else throw new Error();
+  } catch {
+    toast('Supprimé (mode démo)', 'success');
+    if (type==='location') {
+      const i = DEMO.locations.findIndex(l=>l.id===id);
+      if (i>-1) DEMO.locations.splice(i,1);
+      renderLocations(DEMO.locations);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════════════
+// TABLE UTILS
+// ══════════════════════════════════════════════════
+function filterTable(tableId, term) {
+  const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+  const t = term.toLowerCase();
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(t) ? '' : 'none';
+  });
+}
+function filterCol(tableId, col, val) {
+  const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+  rows.forEach(r => {
+    const cell = r.cells[col]?.textContent.toLowerCase() || '';
+    r.style.display = !val || cell.includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+let sortDir = {};
+function sortTable(tableId, col) {
+  const tbody = document.querySelector(`#${tableId} tbody`);
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const key = tableId + col;
+  sortDir[key] = !sortDir[key];
+  rows.sort((a, b) => {
+    const av = a.cells[col]?.textContent.trim() || '';
+    const bv = b.cells[col]?.textContent.trim() || '';
+    const an = parseFloat(av), bn = parseFloat(bv);
+    if (!isNaN(an) && !isNaN(bn)) return sortDir[key] ? an-bn : bn-an;
+    return sortDir[key] ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+// ══════════════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════════════
+function saveSettings() {
+  API_URL = document.getElementById('api-url').value;
+  JWT = document.getElementById('jwt-token').value;
+  localStorage.setItem('api_url', API_URL);
+  localStorage.setItem('jwt_token', JWT);
+  checkHealth();
+}
+
+async function checkHealth() {
+  const dot = document.getElementById('db-dot');
+  const status = document.getElementById('db-status');
+  try {
+    const r = await fetch(API_URL.replace('/api','') + '/health');
+    if (r.ok) {
+      dot.style.background = 'var(--green)';
+      status.textContent = 'En ligne';
+      status.className = 'badge badge-green';
+      toast('API connectée avec succès !', 'success');
+    } else throw new Error();
+  } catch {
+    dot.style.background = 'var(--rose)';
+    status.textContent = 'Hors ligne';
+    status.className = 'badge badge-rose';
+    toast('API indisponible — mode démo actif', 'warning');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// RECHERCHE GLOBALE
+// ══════════════════════════════════════════════════
+function globalSearch(val) {
+  if (!val) return;
+  ['tbl-locations','tbl-activites','tbl-users'].forEach(id => filterTable(id, val));
+}
+
+// ══════════════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════════════
+function exportCSV(type) {
+  const data = type === 'users' ? DEMO.users : DEMO.locations;
+  const keys = Object.keys(data[0]);
+  const csv  = [keys.join(','), ...data.map(row => keys.map(k => `"${row[k]}"`).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `visitdjerba-${type}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  toast('Export CSV téléchargé', 'success');
+}
+
+// ══════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════
+function toast(msg, type='info') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(() => { requestAnimationFrame(() => el.classList.add('show')); });
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 350);
+  }, 3200);
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  loadData();
+  // Pré-remplir l'URL de l'API dans settings
+  document.getElementById('api-url').value = API_URL;
+  // Vérifier la connexion silencieusement
+  setTimeout(checkHealth, 1000);
+});
+
+// Fermer sidebar au clic extérieur (mobile)
+document.addEventListener('click', e => {
+  const sidebar = document.getElementById('sidebar');
+  const toggle  = document.getElementById('menu-toggle');
+  if (window.innerWidth < 900 && sidebar.classList.contains('open')
+      && !sidebar.contains(e.target) && e.target !== toggle) {
+    closeSidebar();
+  }
+});
+</script>
+</body>
+</html>

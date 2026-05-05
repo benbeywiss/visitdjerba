@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réserver — VisitDjerba</title>
+  <style>
+    :root {
+      --deep:#0d2233; --sea:#1a6b8a; --aqua:#38b8d0; --teal:#00c9b1;
+      --sand:#f5f0e8; --white:#fdf8f2; --muted:#6b7280; --border:#e4e7eb;
+      --font:'Segoe UI',system-ui,sans-serif; --radius:14px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:var(--font);background:var(--white);color:#1a1a2e}
+    a{text-decoration:none;color:inherit}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;
+        padding:0 48px;height:64px;background:var(--deep);border-bottom:1px solid rgba(56,184,208,.15)}
+    .logo{font-size:20px;font-weight:700;color:#fff}
+    .logo span{color:var(--aqua)}
+    .nav-back{color:rgba(255,255,255,.75);font-size:14px;display:flex;align-items:center;gap:6px}
+    .nav-back:hover{color:var(--aqua)}
+
+    /* LAYOUT */
+    .layout{display:grid;grid-template-columns:1fr 380px;gap:32px;
+             max-width:1100px;margin:48px auto;padding:0 24px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar-right{order:-1}}
+
+    /* FORM CARD */
+    .card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+    .card-header{padding:24px 28px;border-bottom:1px solid var(--border)}
+    .card-title{font-size:18px;font-weight:700;color:var(--deep)}
+    .card-sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .card-body{padding:28px}
+    .card-footer{padding:20px 28px;border-top:1px solid var(--border);background:#fafbfc}
+
+    /* STEPS */
+    .steps{display:flex;gap:0;margin-bottom:32px}
+    .step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+    .step::after{content:'';position:absolute;top:15px;left:50%;right:-50%;
+                  height:2px;background:var(--border)}
+    .step:last-child::after{display:none}
+    .step-num{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);
+               display:flex;align-items:center;justify-content:center;
+               font-size:13px;font-weight:600;background:#fff;z-index:1;
+               color:var(--muted);transition:all .2s}
+    .step.active .step-num{background:var(--sea);border-color:var(--sea);color:#fff}
+    .step.done .step-num{background:var(--teal);border-color:var(--teal);color:#fff}
+    .step-label{font-size:11px;color:var(--muted);font-weight:500}
+    .step.active .step-label{color:var(--sea)}
+
+    /* FORM */
+    .form-section{margin-bottom:28px}
+    .form-section-title{font-size:14px;font-weight:600;color:var(--deep);
+                         margin-bottom:14px;padding-bottom:8px;
+                         border-bottom:1px solid var(--border)}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .form-group{display:flex;flex-direction:column;gap:5px}
+    .form-group.full{grid-column:1/-1}
+    .form-label{font-size:12px;font-weight:600;color:var(--muted)}
+    .required{color:#e05a3a}
+    .form-input{border:1.5px solid var(--border);border-radius:10px;
+                 padding:10px 14px;font-size:14px;outline:none;
+                 background:#fafbfc;transition:border-color .15s}
+    .form-input:focus{border-color:var(--aqua);background:#fff}
+    .form-input::placeholder{color:#bbc0c8}
+    select.form-input{cursor:pointer}
+
+    /* DATES */
+    .dates-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+    .date-card{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+    .date-card:focus-within{border-color:var(--aqua)}
+    .date-card label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;display:block;margin-bottom:4px}
+    .date-card input{border:none;background:transparent;font-size:15px;font-weight:600;color:var(--deep);width:100%;outline:none;cursor:pointer}
+
+    /* COMPTEUR */
+    .counter-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+    .counter-row:last-child{border-bottom:none}
+    .counter-info strong{font-size:14px;display:block}
+    .counter-info small{font-size:12px;color:var(--muted)}
+    .counter-btns{display:flex;align-items:center;gap:10px}
+    .counter-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);
+                  background:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;
+                  transition:all .15s;font-weight:600}
+    .counter-btn:hover{border-color:var(--sea);color:var(--sea)}
+    .counter-val{font-size:16px;font-weight:700;min-width:20px;text-align:center}
+
+    /* MÉTHODES DE PAIEMENT */
+    .pay-methods{display:flex;flex-direction:column;gap:10px}
+    .pay-method{display:flex;align-items:center;gap:14px;padding:14px 16px;
+                 border:1.5px solid var(--border);border-radius:10px;cursor:pointer;
+                 transition:all .15s}
+    .pay-method:has(input:checked){border-color:var(--sea);background:#f0f8fb}
+    .pay-method input[type=radio]{accent-color:var(--sea)}
+    .pay-icon{width:40px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px}
+    .pay-name{font-weight:600;font-size:14px}
+    .pay-desc{font-size:12px;color:var(--muted)}
+    .pay-badge{margin-left:auto;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+
+    /* BOUTONS */
+    .btn-primary{width:100%;padding:14px;border-radius:12px;
+                  background:linear-gradient(135deg,var(--sea),var(--aqua));
+                  color:#fff;border:none;font-size:15px;font-weight:700;
+                  cursor:pointer;transition:opacity .2s,transform .2s}
+    .btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn-ghost{width:100%;padding:12px;border-radius:12px;
+                background:transparent;color:var(--muted);
+                border:1.5px solid var(--border);font-size:14px;
+                cursor:pointer;transition:border-color .15s}
+    .btn-ghost:hover{border-color:var(--sea);color:var(--sea)}
+
+    /* RÉCAP SIDEBAR */
+    .recap-card{background:var(--deep);border-radius:var(--radius);padding:24px;color:#fff;margin-bottom:16px}
+    .recap-title{font-size:15px;font-weight:700;margin-bottom:16px;color:rgba(255,255,255,.9)}
+    .recap-img{width:100%;height:120px;border-radius:10px;margin-bottom:16px;
+                display:flex;align-items:center;justify-content:center;font-size:48px;
+                background:linear-gradient(135deg,rgba(56,184,208,.2),rgba(0,201,177,.15))}
+    .recap-name{font-size:16px;font-weight:700;margin-bottom:4px}
+    .recap-zone{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:16px}
+    .recap-sep{height:1px;background:rgba(255,255,255,.1);margin:16px 0}
+    .recap-row{display:flex;justify-content:space-between;font-size:13px;
+                color:rgba(255,255,255,.75);margin-bottom:8px}
+    .recap-row.total{font-size:17px;font-weight:700;color:#fff;
+                      padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
+    .recap-row.total span:last-child{color:var(--aqua)}
+
+    /* SÉCURITÉ */
+    .security-badges{display:flex;flex-wrap:wrap;gap:8px;padding:16px;
+                       background:#f0f8fb;border-radius:10px;border:1px solid rgba(56,184,208,.2)}
+    .sec-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--sea);font-weight:500}
+
+    /* SUCCESS / ERROR STATES */
+    .state-card{text-align:center;padding:60px 32px;display:none}
+    .state-icon{font-size:64px;margin-bottom:20px}
+    .state-title{font-size:24px;font-weight:700;color:var(--deep);margin-bottom:12px}
+    .state-sub{font-size:15px;color:var(--muted);max-width:360px;margin:0 auto 28px;line-height:1.65}
+    .ref-badge{display:inline-block;background:var(--deep);color:var(--aqua);
+                font-weight:700;padding:8px 20px;border-radius:8px;font-size:16px;
+                font-family:monospace;letter-spacing:1px;margin-bottom:20px}
+    .state-card.active{display:block}
+
+    /* TIMELINE CONFIRMATION */
+    .timeline{text-align:left;max-width:340px;margin:0 auto 24px}
+    .tl-item{display:flex;gap:12px;margin-bottom:16px}
+    .tl-dot{width:32px;height:32px;border-radius:50%;background:var(--teal);
+             display:flex;align-items:center;justify-content:center;
+             font-size:14px;flex-shrink:0}
+    .tl-body strong{display:block;font-size:14px;color:var(--deep)}
+    .tl-body small{font-size:12px;color:var(--muted)}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;
+            background:var(--deep);color:#fff;
+            padding:12px 20px;border-radius:10px;font-size:13px;
+            border-left:3px solid var(--aqua);z-index:100;
+            transform:translateY(60px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Visit<span>Djerba</span></div>
+  <a href="index.html" class="nav-back">← Retour</a>
+</nav>
+
+<div class="layout">
+
+  <!-- ══ FORMULAIRE ══ -->
+  <div>
+
+    <!-- Étape indicateur -->
+    <div class="steps" id="steps-bar">
+      <div class="step active" id="step-1"><div class="step-num">1</div><div class="step-label">Vos dates</div></div>
+      <div class="step" id="step-2"><div class="step-num">2</div><div class="step-label">Vos infos</div></div>
+      <div class="step" id="step-3"><div class="step-num">3</div><div class="step-label">Paiement</div></div>
+    </div>
+
+    <!-- ── ÉTAPE 1 : Dates & personnes -->
+    <div class="card" id="panel-1">
+      <div class="card-header">
+        <div class="card-title">Vos dates & personnes</div>
+        <div class="card-sub">Choisissez vos dates et le nombre de voyageurs</div>
+      </div>
+      <div class="card-body">
+        <div class="dates-grid">
+          <div class="date-card">
+            <label>Arrivée</label>
+            <input type="date" id="date-debut" min="" onchange="calculerTotal()">
+          </div>
+          <div class="date-card">
+            <label>Départ</label>
+            <input type="date" id="date-fin" min="" onchange="calculerTotal()">
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px">
+          <div class="counter-row">
+            <div class="counter-info"><strong>Adultes</strong><small>13 ans et plus</small></div>
+            <div class="counter-btns">
+              <button class="counter-btn" onclick="compter('adultes',-1)">−</button>
+              <span class="counter-val" id="val-adultes">2</span>
+              <button class="counter-btn" onclick="compter('adultes',1)">+</button>
+            </div>
+          </div>
+          <div class="counter-row">
+            <div class="counter-info"><strong>Enfants</strong><small>2 à 12 ans</small></div>
+            <div class="counter-btns">
+              <button class="counter-btn" onclick="compter('enfants',-1)">−</button>
+              <span class="counter-val" id="val-enfants">0</span>
+              <button class="counter-btn" onclick="compter('enfants',1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <button class="btn-primary" onclick="aller(2)">Continuer →</button>
+      </div>
+    </div>
+
+    <!-- ── ÉTAPE 2 : Informations contact -->
+    <div class="card" id="panel-2" style="display:none">
+      <div class="card-header">
+        <div class="card-title">Vos informations</div>
+        <div class="card-sub">Renseignez vos coordonnées pour la réservation</div>
+      </div>
+      <div class="card-body">
+        <div class="form-section">
+          <div class="form-section-title">Coordonnées du responsable</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Prénom & Nom <span class="required">*</span></label>
+              <input class="form-input" id="contact-nom" type="text" placeholder="ex : Ahmed Ben Ali">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email <span class="required">*</span></label>
+              <input class="form-input" id="contact-email" type="email" placeholder="votre@email.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Téléphone</label>
+              <input class="form-input" id="contact-tel" type="tel" placeholder="+216 XX XXX XXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pays</label>
+              <select class="form-input" id="contact-pays">
+                <option>Tunisie</option><option>France</option>
+                <option>Algérie</option><option>Maroc</option>
+                <option>Belgique</option><option>Autre</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Demandes spéciales (optionnel)</label>
+              <textarea class="form-input" id="contact-notes" rows="2"
+                placeholder="Arrivée tardive, lit bébé, allergies alimentaires..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" style="display:flex;gap:10px">
+        <button class="btn-ghost" style="width:auto;padding:12px 20px" onclick="aller(1)">← Retour</button>
+        <button class="btn-primary" onclick="aller(3)">Continuer →</button>
+      </div>
+    </div>
+
+    <!-- ── ÉTAPE 3 : Paiement -->
+    <div class="card" id="panel-3" style="display:none">
+      <div class="card-header">
+        <div class="card-title">Méthode de paiement</div>
+        <div class="card-sub">Paiement 100% sécurisé et crypté</div>
+      </div>
+      <div class="card-body">
+        <div class="pay-methods">
+          <label class="pay-method">
+            <input type="radio" name="paiement" value="konnect" checked onchange="selPay('konnect')">
+            <div class="pay-icon" style="background:#e8f5ff">🇹🇳</div>
+            <div>
+              <div class="pay-name">Konnect</div>
+              <div class="pay-desc">Carte bancaire, D17, e-DINAR — paiement en TND</div>
+            </div>
+            <span class="pay-badge" style="background:#e8f5ff;color:#1a6b8a">Recommandé</span>
+          </label>
+
+          <label class="pay-method">
+            <input type="radio" name="paiement" value="stripe" onchange="selPay('stripe')">
+            <div class="pay-icon" style="background:#f5f0ff">💳</div>
+            <div>
+              <div class="pay-name">Stripe — Carte internationale</div>
+              <div class="pay-desc">Visa, Mastercard, American Express — EUR</div>
+            </div>
+            <span class="pay-badge" style="background:#f5f0ff;color:#6b44b8">International</span>
+          </label>
+
+          <label class="pay-method">
+            <input type="radio" name="paiement" value="especes" onchange="selPay('especes')">
+            <div class="pay-icon" style="background:#f0fff4">💵</div>
+            <div>
+              <div class="pay-name">Paiement sur place</div>
+              <div class="pay-desc">Espèces ou virement — confirmation manuelle</div>
+            </div>
+          </label>
+        </div>
+
+        <div style="margin-top:20px" id="pay-info-konnect">
+          <div class="security-badges">
+            <div class="sec-badge">🔒 SSL 256-bit</div>
+            <div class="sec-badge">✓ Konnect certifié BCT</div>
+            <div class="sec-badge">✓ 3D Secure</div>
+            <div class="sec-badge">✓ Données non stockées</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer" style="display:flex;gap:10px">
+        <button class="btn-ghost" style="width:auto;padding:12px 20px" onclick="aller(2)">← Retour</button>
+        <button class="btn-primary" id="pay-btn" onclick="soumettre()">
+          Payer &amp; confirmer — <span id="prix-btn">…</span> TND
+        </button>
+      </div>
+    </div>
+
+    <!-- ── SUCCÈS -->
+    <div class="state-card" id="state-success">
+      <div class="state-icon">✅</div>
+      <div class="state-title">Réservation confirmée !</div>
+      <div class="ref-badge" id="ref-display">VD-2026-00001</div>
+      <div class="state-sub">
+        Un email de confirmation a été envoyé à votre adresse.
+        Conservez votre référence de réservation.
+      </div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot">✉️</div><div class="tl-body"><strong>Email de confirmation</strong><small>Envoyé à votre adresse</small></div></div>
+        <div class="tl-item"><div class="tl-dot">💳</div><div class="tl-body"><strong>Paiement en cours</strong><small>Redirection vers le paiement sécurisé</small></div></div>
+        <div class="tl-item"><div class="tl-dot">🌴</div><div class="tl-body"><strong>Profitez de Djerba !</strong><small>Votre séjour vous attend</small></div></div>
+      </div>
+      <a id="pay-redirect" href="#" class="btn-primary" style="display:inline-block;width:auto;padding:14px 32px;text-decoration:none">
+        Procéder au paiement →
+      </a>
+    </div>
+
+    <!-- ── ERREUR -->
+    <div class="state-card" id="state-error">
+      <div class="state-icon">❌</div>
+      <div class="state-title">Une erreur est survenue</div>
+      <div class="state-sub" id="error-msg">Impossible de créer la réservation. Veuillez réessayer.</div>
+      <button class="btn-primary" style="max-width:280px;margin:0 auto" onclick="resetForm()">Réessayer</button>
+    </div>
+
+  </div>
+
+  <!-- ══ RÉCAPITULATIF ══ -->
+  <div class="sidebar-right">
+    <div class="recap-card">
+      <div class="recap-title">Votre sélection</div>
+      <div class="recap-img" id="recap-emoji">🏖️</div>
+      <div class="recap-name" id="recap-name">Villa avec piscine vue mer</div>
+      <div class="recap-zone" id="recap-zone">📍 Sidi Mahrez, Djerba</div>
+
+      <div class="recap-sep"></div>
+
+      <div class="recap-row"><span>Arrivée</span><span id="recap-debut">—</span></div>
+      <div class="recap-row"><span>Départ</span><span id="recap-fin">—</span></div>
+      <div class="recap-row"><span>Durée</span><span id="recap-nuits">—</span></div>
+      <div class="recap-row"><span>Personnes</span><span id="recap-pers">2 adultes</span></div>
+
+      <div class="recap-sep"></div>
+
+      <div class="recap-row"><span>Prix / nuit</span><span id="recap-prix-unit">350 TND</span></div>
+      <div class="recap-row total">
+        <span>Total</span>
+        <span id="recap-total">—</span>
+      </div>
+    </div>
+
+    <div class="security-badges" style="margin-bottom:16px">
+      <div class="sec-badge">🔒 Paiement sécurisé</div>
+      <div class="sec-badge">✓ Annulation flexible</div>
+      <div class="sec-badge">📞 Support 7j/7</div>
+    </div>
+
+    <div style="background:#fff;border-radius:10px;padding:16px;border:1px solid var(--border)">
+      <div style="font-size:13px;font-weight:600;color:var(--deep);margin-bottom:8px">❓ Besoin d'aide ?</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">
+        Notre équipe est disponible 7j/7 pour vous accompagner dans votre réservation.
+      </div>
+      <a href="mailto:contact@visitdjerba.tn" style="display:block;margin-top:10px;font-size:13px;color:var(--sea);font-weight:600">
+        contact@visitdjerba.tn
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIGURATION
+// ══════════════════════════════════════════
+const API = localStorage.getItem('api_url') || 'http://localhost:3000/api';
+
+// Récupérer les paramètres de l'URL
+const params = new URLSearchParams(window.location.search);
+const RESSOURCE = {
+  id:    params.get('id')    || 'demo',
+  type:  params.get('type')  || 'location',
+  titre: params.get('titre') || 'Villa avec piscine vue mer',
+  zone:  params.get('zone')  || 'Sidi Mahrez, Djerba',
+  prix:  parseFloat(params.get('prix')) || 350,
+  emoji: params.get('emoji') || '🏖️',
+};
+
+// Initialiser les dates min
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('date-debut').min = today;
+document.getElementById('date-fin').min   = today;
+document.getElementById('date-debut').value = today;
+
+// Afficher la ressource dans le récap
+document.getElementById('recap-name').textContent    = RESSOURCE.titre;
+document.getElementById('recap-zone').textContent    = '📍 ' + RESSOURCE.zone;
+document.getElementById('recap-emoji').textContent   = RESSOURCE.emoji;
+document.getElementById('recap-prix-unit').textContent = RESSOURCE.prix + ' TND';
+
+// ══════════════════════════════════════════
+// ÉTAT
+// ══════════════════════════════════════════
+let state = { adultes:2, enfants:0, methode:'konnect' };
+
+// ══════════════════════════════════════════
+// NAVIGATION ÉTAPES
+// ══════════════════════════════════════════
+function aller(n) {
+  if (n === 2) {
+    if (!document.getElementById('date-debut').value) {
+      toast('Veuillez sélectionner une date d\'arrivée.'); return;
+    }
+  }
+  if (n === 3) {
+    if (!document.getElementById('contact-nom').value ||
+        !document.getElementById('contact-email').value) {
+      toast('Veuillez remplir votre nom et email.'); return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('contact-email').value)) {
+      toast('Email invalide.'); return;
+    }
+  }
+
+  [1,2,3].forEach(i => {
+    const panel = document.getElementById('panel-' + i);
+    if (panel) panel.style.display = i === n ? 'block' : 'none';
+    const step = document.getElementById('step-' + i);
+    if (step) {
+      step.classList.remove('active','done');
+      if (i < n) step.classList.add('done');
+      if (i === n) step.classList.add('active');
+    }
+  });
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+// ══════════════════════════════════════════
+// COMPTEURS
+// ══════════════════════════════════════════
+function compter(type, delta) {
+  if (type === 'adultes') {
+    state.adultes = Math.max(1, Math.min(20, state.adultes + delta));
+    document.getElementById('val-adultes').textContent = state.adultes;
+  } else {
+    state.enfants = Math.max(0, Math.min(10, state.enfants + delta));
+    document.getElementById('val-enfants').textContent = state.enfants;
+  }
+  calculerTotal();
+  document.getElementById('recap-pers').textContent =
+    state.adultes + ' adulte' + (state.adultes > 1 ? 's' : '') +
+    (state.enfants ? ', ' + state.enfants + ' enfant' + (state.enfants > 1 ? 's' : '') : '');
+}
+
+// ══════════════════════════════════════════
+// CALCUL PRIX
+// ══════════════════════════════════════════
+function calculerTotal() {
+  const debut = document.getElementById('date-debut').value;
+  const fin   = document.getElementById('date-fin').value;
+
+  document.getElementById('recap-debut').textContent = debut ? formatDate(debut) : '—';
+  document.getElementById('recap-fin').textContent   = fin   ? formatDate(fin)   : '—';
+
+  if (!debut) return;
+  const d1 = new Date(debut), d2 = fin ? new Date(fin) : d1;
+  const nuits = Math.max(1, Math.ceil((d2 - d1) / (1000*60*60*24)));
+  document.getElementById('recap-nuits').textContent = nuits + ' nuit' + (nuits > 1 ? 's' : '');
+
+  const total = RESSOURCE.prix * state.adultes * nuits;
+  document.getElementById('recap-total').textContent = total.toFixed(0) + ' TND';
+  document.getElementById('prix-btn').textContent    = total.toFixed(0);
+}
+
+function formatDate(str) {
+  const d = new Date(str);
+  return d.toLocaleDateString('fr-TN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function selPay(m) { state.methode = m; }
+
+// ══════════════════════════════════════════
+// SOUMETTRE LA RÉSERVATION
+// ══════════════════════════════════════════
+async function soumettre() {
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true;
+  btn.textContent = 'Création en cours...';
+
+  const debut = document.getElementById('date-debut').value;
+  const fin   = document.getElementById('date-fin').value;
+
+  const body = {
+    type_ressource:    RESSOURCE.type,
+    ressource_id:      RESSOURCE.id,
+    date_debut:        debut,
+    date_fin:          fin || undefined,
+    nb_adultes:        state.adultes,
+    nb_enfants:        state.enfants,
+    contact_nom:       document.getElementById('contact-nom').value,
+    contact_email:     document.getElementById('contact-email').value,
+    contact_tel:       document.getElementById('contact-tel').value,
+    notes_client:      document.getElementById('contact-notes').value,
+    methode_paiement:  state.methode,
+  };
+
+  try {
+    const res = await fetch(`${API}/reservations`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.erreur || 'Erreur serveur');
+
+    // Succès
+    [1,2,3].forEach(i => {
+      const p = document.getElementById('panel-' + i);
+      if (p) p.style.display = 'none';
+    });
+    document.getElementById('steps-bar').style.display = 'none';
+    document.getElementById('state-success').classList.add('active');
+    document.getElementById('ref-display').textContent = data.reference;
+
+    if (data.paiement?.url) {
+      const lien = document.getElementById('pay-redirect');
+      lien.href = data.paiement.url;
+      lien.textContent = `Payer maintenant →`;
+      // Redirection automatique dans 3 secondes
+      setTimeout(() => window.location.href = data.paiement.url, 3000);
+    } else {
+      document.getElementById('pay-redirect').textContent = 'Voir mes réservations';
+      document.getElementById('pay-redirect').href = 'mes-reservations.html';
+    }
+
+  } catch (err) {
+    // Si API indisponible, simulation de succès démo
+    if (err.message.includes('fetch')) {
+      [1,2,3].forEach(i => {
+        const p = document.getElementById('panel-' + i);
+        if (p) p.style.display = 'none';
+      });
+      document.getElementById('steps-bar').style.display = 'none';
+      document.getElementById('state-success').classList.add('active');
+      document.getElementById('ref-display').textContent = 'VD-2026-DEMO';
+      document.getElementById('pay-redirect').textContent = 'Retour à l\'accueil';
+      document.getElementById('pay-redirect').href = 'index.html';
+    } else {
+      document.getElementById('state-error').classList.add('active');
+      document.getElementById('error-msg').textContent = err.message;
+    }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Payer &amp; confirmer — <span id="prix-btn">' +
+                    document.getElementById('recap-total')?.textContent?.replace(' TND','') +
+                    '</span> TND';
+  }
+}
+
+function resetForm() {
+  document.getElementById('state-error').classList.remove('active');
+  aller(1);
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// Init
+calculerTotal();
+</script>
+</body>
+</html>
